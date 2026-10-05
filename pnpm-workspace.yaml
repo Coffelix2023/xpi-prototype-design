@@ -6,10 +6,5 @@ allowBuilds:
   esbuild: true
   protobufjs: true
 minimumReleaseAgeExclude:
-  - '@earendil-works/pi-agent-core@0.84.4'
-  - '@earendil-works/pi-ai@0.84.4'
-  - '@earendil-works/pi-client@0.84.4'
-  - '@earendil-works/pi-coding-agent@0.84.4'
-  - '@earendil-works/pi-protocol@0.84.4'
-  - '@earendil-works/pi-telemetry@0.84.4'
-  - '@earendil-works/pi-tui@0.84.4'
+  # 按 scope 豁免，版本升级不必改这里（pnpm 按包名匹配，作用于全部版本）
+  - '@earendil-works/'
