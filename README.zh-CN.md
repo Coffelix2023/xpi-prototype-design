@@ -73,7 +73,7 @@
 
 ## 安装
 
-前置条件:一个可用的 Pi 安装。本包直接从源码加载,安装前不需要任何构建。
+前置条件:Pi **1.0.2 或更高版本**。本包直接从源码加载,安装前不需要任何构建。Pi 1.0 才引入 `defaultActive` 与工具 `exposure`:本扩展靠这两个字段把十二个工具挡在「没跑过 `/xpi-prototype-design`」的会话之外;老版本 Pi 上它们会一直处于激活状态。
 
 ```bash
 pi install git:github.com/Coffelix2023/xpi-prototype-design
@@ -187,6 +187,9 @@ pi remove git:github.com/<owner>/xpi-prototype-design
 | `semantic_ui_map_parse` | 同一份字典 | 不改任何东西（只读） | 绝不写盘，也绝不替用户挑候选：别名多候选时返回最多 10 条加总数，要求给短码或 `page` 上下文；命中已登记 `impl` 的元素时把它一并返回，让 Agent 能接着走到生产源码 |
 | `prototype_promotion_check` | 已登记的生产落点（`impl.path`）与那些源码文件 | 不改任何东西（只读） | 绝不写盘、绝不阻断，也不参与写盘许可。五类分开报：已推进但源码里找不到、属性写成动态表达式、容器搬了而 `locked` 子项没搬、源码有而字典没登记、命中。只匹配**全路径**值的**属性形态**——源码里写短码，或该值只出现在一张常量表里，都会报成未登记而不是命中。字典缺失或读不出来时明说「未做核对」 |
 | `check-promotion`（命令入口） | 与上一条同样的输入，从命令行的 `--project` / `--page` / `--cwd` 取 | 与工具同一份输出：**一个**判定函数、**一个**渲染函数 | 绝不写盘。退出码 fail-closed：`clean` → 0；`issues` → 1；`missing` / `unreadable` → 1；用法或环境错误 → 2。包路径随安装方式不同——`node node_modules/@fx-pi/xpi-prototype-design/bin/check-promotion.mjs` |
+
+十二个工具都注册为**未激活**（`defaultActive: false`），由 `/xpi-prototype-design` 在把 kickoff 交给 agent 之前激活——激活是与本会话当前集合取并集，所以同一条命令跑两次不会变，宿主的工具也一个都不会丢。没要求做原型的会话，就不为这些工具声明付提示成本。想让某次会话一开始就带上它们，例如 CI 里直接调 `prototype_status`，在 `defaultTools` 里写 `"+prototype_status"`，或命令行传 `--tools`。`prototype_gate` 是 `model-only`，codemode 脚本没法自己批准自己的计划。
+
 写盘门禁在 `gate.ts` 里注册一个 `tool_call` 钩子：`write` / `edit` 目标是某阶段的 `current/**`（项目级或页面级），且 `gate.json` 里没有**本轮**的 `execute`（答案不是 `execute`，或 `baseline` 与当前版本数不一致）时直接 block，并把原因回灌给模型。`plan.md` / `tasks.md` 这些台账不在门禁范围——它们的真实内容正好要在用户确认之后才写（`prototype_setup` 只放空骨架）。
 `project` 是信任边界：必须匹配 `/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/`，两层校验（工具 schema 与 `artifacts.ts`）。所有路径都由 `ctx.cwd` 推导，任何工具都不接受模型传入的任意文件系统根目录。工具输出上限 2000 字符。
 

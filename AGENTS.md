@@ -67,8 +67,8 @@ Node.js + pnpm(版本见 `mise.toml`)、TypeScript strict、Biome(lint+format)�
 
 ## 4. 编码与 API 约定
 
-- **Tools**:每个 Tool 用 typebox 声明输入 Schema;只读与变更工具严格分离;输出必须有界(大输出先截断/摘要)。
-- **Hooks**:生命周期事件以安装版本类型为准;钩子内不做重活,重活放异步任务或子进程。
+- **Tools**:每个 Tool 用 typebox 声明输入 Schema;只读与变更工具严格分离;输出必须有界(大输出先截断/摘要)。注册一律带 `defaultActive: false`——默认 direct 工具「注册即激活」,十二份声明会跟进每一个会话的提示;激活由 `/xpi-prototype-design` 在交付 kickoff 前调 `pi.setActiveTools()`,与会话当前集合取并集(幂等、已激活不拒绝、不丢宿主工具)。名单的唯一定义是 `src/contracts.ts` 的 `TOOL_NAMES`,`index.test.ts` 守着「注册结果 == 名单,且全部未激活」。`prototype_gate` 另加 `exposure: "model-only"`:它只负责问用户,codemode 脚本不得调用。
+- **Hooks**:生命周期事件以安装版本类型为准;钩子内不做重活,重活放异步任务或子进程。会话收尾(释放资源)挂 `session_shutdown`,并保持幂等——取消、reload、换会话、进程退出都收敛到这条路径;**不挂 `agent_settled`**:那是 run 级事件,每次模型往返都触发一次,拿它收尾会在多轮流程中途把状态收掉。本扩展目前没有会话级资源需要释放(激活集归 Pi 的会话状态,`gate.json` 是磁盘状态),所以没有 `session_shutdown` 处理器,这是决定不是遗漏。
 - **Prompt Hygiene**:永不修改 Pi 的 system prompt;注入指令用对话消息追加,精简、可移除,空闲不注入。
 - **配置与密钥**:配置解析 fail-closed;Token/API Key 绝不写入代码、日志、示例或文档,仅经环境变量或 `chmod 0600` 文件存储,日志一律脱敏。
 

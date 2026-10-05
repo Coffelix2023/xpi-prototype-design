@@ -10,6 +10,10 @@ license: MIT
 产品页面模型，不创建新设计、不深挖需求、不调任何设计技能。用户从主入口选到
 「迁移已有原型或线框」时才走这里；普通页面设计走 `xpi-prototype-design`。
 
+工具默认**不激活**（`defaultActive: false`），由 `/xpi-prototype-design` 交付 kickoff 时激活。
+若你手上没有 `prototype_migration_*` 工具，说明这一轮不是从主入口进来的：请用户从
+`/xpi-prototype-design` 选「迁移已有原型或线框」，不要用 `bash` 手工搬运文件。
+
 ## 流程（四步，不能跳）
 
 1. **要来源**。让用户明确给出当前项目根内的文件或目录（相对路径）。用户没说之前

@@ -72,7 +72,7 @@ The dictionary records element metadata (type, status, props contract, parent/ch
 
 ## Install
 
-Requires a working Pi installation. The package is loaded straight from source, so there is nothing to build first.
+Requires Pi **1.0.2 or newer**. The package is loaded straight from source, so there is nothing to build first. Pi 1.0 introduced `defaultActive` and tool `exposure`; the extension uses both to keep its twelve tools out of sessions that never run `/xpi-prototype-design`, and an older Pi simply leaves them active in every session.
 
 ```bash
 pi install git:github.com/Coffelix2023/xpi-prototype-design
@@ -185,6 +185,8 @@ The command never creates directories: the project slug is decided by the agent 
 | `semantic_ui_map_parse` | The same dictionary | Nothing (read-only) | Never writes, and never picks a candidate: an ambiguous alias returns at most 10 candidates plus the total and asks for a short code or a `page` context; a hit that has registered `impl` returns it, so the agent can walk on to the production source |
 | `prototype_promotion_check` | The registered production landing spots (`impl.path`) plus those source files | Nothing (read-only) | Never writes, never blocks, and never participates in the write gate. Reports five classes separately: promoted but not found in source, attribute written as a dynamic expression, container promoted while its `locked` children were not, source `data-semantic-id` values missing from the dictionary, and matches. Matches the **full path** value, attribute form only — a short code in source, or the value merely appearing in a constant table, is reported as unregistered rather than as a hit. A missing or unreadable dictionary says explicitly that no check happened |
 | `check-promotion` (CLI) | Same inputs as above, from `--project` / `--page` / `--cwd` on the command line | Same output as the tool: **one** judging function and **one** renderer | Never writes. Exit code is fail-closed: `clean` → 0; `issues` → 1; `missing` / `unreadable` → 1; usage or environment error → 2. Package path varies by install — `node node_modules/@fx-pi/xpi-prototype-design/bin/check-promotion.mjs` |
+
+All twelve tools are registered inactive (`defaultActive: false`); `/xpi-prototype-design` activates them — as a union with the session's current set — just before it hands a kickoff to the agent. Running the command twice therefore changes nothing, and host tools are never dropped. A session that never asks for a prototype carries no prototype tool declarations; to declare them from the start, name them in `defaultTools` (e.g. `"+prototype_status"`) or pass `--tools`. `prototype_gate` is `model-only`, so a codemode script cannot approve its own plan.
 
 The write gate is a `tool_call` hook registered in `gate.ts`: when a `write` / `edit` targets a stage's `current/**` — project-level or page-level — and `gate.json` holds no `execute` for **this round** (wrong answer, or a baseline that no longer matches the version count), the call is blocked and the reason is handed back to the model. The stage ledger (`plan.md`, `tasks.md`) sits outside that gate on purpose — its real content is meant to be written only after the user has confirmed (`prototype_setup` lays down empty skeletons).
 

@@ -62,6 +62,7 @@ Agent 按以下顺序使用结构化问题，已从产品地图或仓库读到�
 6. **默认暗色 + 默认简体中文界面**，两者都要在页内可切换。
 7. **无构建**。hifi 是单文件自包含 HTML，不引 React、不引 Tailwind CDN、不产出 `node_modules`。
 8. **项目 slug 是信任边界**。它会被拼进文件系统路径，两层校验（工具 schema + `artifacts.ts`）都按 `/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/` 拒绝非法值。别试图绕过。
+9. **工具由命令层激活**。十二个工具默认**不激活**（`defaultActive: false`），`/xpi-prototype-design` 交付 kickoff 时才把它们并进本会话的可用工具集。所以如果你发现自己没有 `prototype_*` / `semantic_ui_map_*` 这些工具，说明这一轮不是从这个命令进来的——不要改用 `bash` 去读写产物、也不要假装调过了，直接请用户跑一次 `/xpi-prototype-design`。同理，会话里被压缩/换分支后工具可能不在，处理方法一样。
 
 ## 3. 项目 slug 怎么定
 
