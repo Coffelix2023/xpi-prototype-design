@@ -2,7 +2,10 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type {
+  ExtensionAPI,
+  ExtensionToolContext,
+} from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { annotateStage } from "./semantic-annotate.js";
 import {
@@ -15,10 +18,10 @@ import { registerPrototypeTools } from "./tools.js";
 
 let root = "";
 
-function ctx(): ExtensionContext {
+function ctx(): ExtensionToolContext {
   return {
     cwd: root,
-  } as unknown as ExtensionContext;
+  } as unknown as ExtensionToolContext;
 }
 
 function productRoot(project: string): string {
@@ -315,7 +318,7 @@ describe("setup 与 snapshot 的字典接线", () => {
     params: Record<string, unknown>,
     signal: unknown,
     onUpdate: unknown,
-    ctx: ExtensionContext,
+    ctx: ExtensionToolContext,
   ) => Promise<unknown>;
 
   function handler(name: string): Handler {

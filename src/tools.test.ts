@@ -1,7 +1,10 @@
 import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type {
+  ExtensionAPI,
+  ExtensionToolContext,
+} from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setupArtifacts } from "./artifacts.js";
 import { writeProductMap } from "./product-map.js";
@@ -11,10 +14,10 @@ const MULTI_PAGE_REFUSAL = /Multi-page products require pageId or flow/;
 const UNKNOWN_PAGE = /Unknown product page/;
 let root = "";
 
-function ctx(): ExtensionContext {
+function ctx(): ExtensionToolContext {
   return {
     cwd: root,
-  } as unknown as ExtensionContext;
+  } as unknown as ExtensionToolContext;
 }
 
 async function produce(
@@ -100,7 +103,7 @@ describe("prototype_preview guards", () => {
     params: Record<string, unknown>,
     signal: unknown,
     onUpdate: unknown,
-    ctx: ExtensionContext,
+    ctx: ExtensionToolContext,
   ) => Promise<unknown>;
 
   function previewTool(): PreviewHandler {
@@ -183,7 +186,7 @@ describe("prototype_snapshot output", () => {
     params: Record<string, unknown>,
     signal: unknown,
     onUpdate: unknown,
-    ctx: ExtensionContext,
+    ctx: ExtensionToolContext,
   ) => Promise<SnapshotOutput>;
 
   function snapshotTool(): SnapshotHandler {

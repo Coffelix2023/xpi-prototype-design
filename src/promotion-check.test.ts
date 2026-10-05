@@ -3,7 +3,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type {
+  ExtensionAPI,
+  ExtensionToolContext,
+} from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ARTIFACT_ROOT } from "./contracts.js";
 import { registerPromotionTools } from "./promotion-check.js";
@@ -19,7 +22,7 @@ type Handler = (
   params: Record<string, unknown>,
   signal: unknown,
   onUpdate: unknown,
-  ctx: ExtensionContext,
+  ctx: ExtensionToolContext,
 ) => Promise<unknown>;
 
 const PROJECT = "checkout";
@@ -129,7 +132,7 @@ async function toolText(params: Record<string, unknown>): Promise<string> {
   if (!handler) throw new Error("prototype_promotion_check 未注册");
   const result = (await handler("call", params, undefined, undefined, {
     cwd: root,
-  } as unknown as ExtensionContext)) as {
+  } as unknown as ExtensionToolContext)) as {
     content: {
       text: string;
     }[];

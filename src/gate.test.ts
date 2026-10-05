@@ -11,6 +11,7 @@ import { join } from "node:path";
 import type {
   ExtensionAPI,
   ExtensionContext,
+  ExtensionToolContext,
   ToolCallEvent,
   ToolCallEventResult,
 } from "@earendil-works/pi-coding-agent";
@@ -35,7 +36,7 @@ interface GateTool {
     },
     signal: undefined,
     onUpdate: undefined,
-    ctx: ExtensionContext,
+    ctx: ExtensionToolContext,
   ) => Promise<{
     content: {
       text: string;
@@ -65,7 +66,7 @@ function harness(): {
   };
 }
 
-function ctx(hasUI: boolean, select = vi.fn()): ExtensionContext {
+function ctx(hasUI: boolean, select = vi.fn()): ExtensionToolContext {
   return {
     cwd: root,
     hasUI,
@@ -73,12 +74,12 @@ function ctx(hasUI: boolean, select = vi.fn()): ExtensionContext {
     ui: {
       select,
     },
-  } as unknown as ExtensionContext;
+  } as unknown as ExtensionToolContext;
 }
 
 async function call(
   params: Parameters<GateTool["execute"]>[1],
-  context: ExtensionContext,
+  context: ExtensionToolContext,
 ): Promise<string> {
   const result = await harness().tool.execute(
     "call-1",

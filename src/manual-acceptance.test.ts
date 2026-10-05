@@ -1,6 +1,9 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type {
+  ExtensionAPI,
+  ExtensionToolContext,
+} from "@earendil-works/pi-coding-agent";
 import { expect, it } from "vitest";
 import { registerSemanticTools } from "./semantic-annotate.js";
 import { loadSemanticMap, parseInput } from "./semantic-ui-map.js";
@@ -12,7 +15,7 @@ type Handler = (
   params: Record<string, unknown>,
   signal: unknown,
   update: unknown,
-  ctx: ExtensionContext,
+  ctx: ExtensionToolContext,
 ) => Promise<unknown>;
 
 function handlers(): Map<string, Handler> {
@@ -34,7 +37,7 @@ it("manual acceptance: setup, annotate, parse", async () => {
   const tools = handlers();
   const ctx = {
     cwd: root,
-  } as unknown as ExtensionContext;
+  } as unknown as ExtensionToolContext;
   await tools.get("prototype_setup")?.(
     "manual",
     {
