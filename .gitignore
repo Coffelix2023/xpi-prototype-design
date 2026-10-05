@@ -11,6 +11,7 @@ dist/
 __pycache__/
 .venv/
 coverage/
+.vitest/
 
 # 参考资料：vendored 第三方仓库（110MB），仅本地阅读
 docs/notes/
