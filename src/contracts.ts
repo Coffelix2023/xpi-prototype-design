@@ -89,6 +89,32 @@ export function isMode(value: unknown): value is Mode {
 }
 
 /**
+ * 本扩展注册的全部工具名。
+ *
+ * 注册时一律 `defaultActive: false`：默认 direct 工具「注册即激活」，而激活的工具会
+ * 出现在每个会话的模型提示里。本扩展只在 `/xpi-prototype-design` 唤起时才用得到它们，
+ * 不为没跑原型的会话付这份工具声明的成本，因此由命令层按需激活（见 index.ts 的
+ * `activateTools`）。名字必须与真实注册结果一致，`index.test.ts` 守着这条。
+ *
+ * 想让某次会话一开始就带这些工具（例如 CI 里直接调 `prototype_status`），在
+ * settings.json 的 `defaultTools` 里加 `+<name>`，或命令行用 `--tools`。
+ */
+export const TOOL_NAMES = [
+  "prototype_setup",
+  "prototype_snapshot",
+  "prototype_status",
+  "prototype_page_impact",
+  "prototype_preview",
+  "prototype_migration_scan",
+  "prototype_migration_execute",
+  "prototype_gate",
+  "semantic_ui_map_annotate",
+  "semantic_ui_map_validate",
+  "semantic_ui_map_parse",
+  "prototype_promotion_check",
+] as const;
+
+/**
  * 项目 slug —— 信任边界。
  *
  * `project` 由模型给出，会直接拼进文件系统路径，因此必须按闭集式规则校验：

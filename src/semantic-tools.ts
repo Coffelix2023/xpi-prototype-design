@@ -271,6 +271,7 @@ function parseText(result: ParseToolResult, project: string, input: string): str
 
 export function registerSemanticReadTools(pi: ExtensionAPI): void {
   pi.registerTool({
+    defaultActive: false,
     description:
       "只读校验项目的 semantic-ui-map.yaml：ID / 短码冲突、循环引用、非法状态转换、alias 重复、fidelities 路径格式、闭集外的键（unknown-key）、impl 路径格式。返回三态 status（valid / invalid / missing）与问题码列表（code + 元素路径 + 说明），不写盘。字典缺失时明说「未做校验」，不返回空列表冒充通过。",
     label: "校验语义字典",
@@ -295,6 +296,7 @@ export function registerSemanticReadTools(pi: ExtensionAPI): void {
   });
 
   pi.registerTool({
+    defaultActive: false,
     description:
       "只读解析用户的口语引用：短码（P1-2-B1）、全路径（chat.composer.send-btn）或中文别名 → 元素。命中返回元素摘要（id / short / status / type / fidelities / impl）；别名多候选时返回封顶 10 条候选 + 总数，要求消歧而不自行挑一个；没登记就报「没登记」。可选 page 参数把搜索收窄到某个页面（页面短码 P1 或全路径 chat）。不写盘。",
     label: "解析语义元素引用",

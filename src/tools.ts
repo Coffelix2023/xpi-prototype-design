@@ -242,6 +242,7 @@ async function assertSharedPageScope(
 }
 export function registerPrototypeTools(pi: ExtensionAPI): void {
   pi.registerTool({
+    defaultActive: false,
     description:
       "为指定项目初始化 prototype-design 产物骨架（.pi/prototype-design/<project>/<kind>/），建空语义字典骨架（<project>/semantic-ui-map.yaml），并在缺失时把包内 THEMES.md 模板复制到项目根。幂等：已存在的文档与字典都不会被覆盖。",
     label: "初始化原型设计目录",
@@ -300,6 +301,7 @@ export function registerPrototypeTools(pi: ExtensionAPI): void {
   });
 
   pi.registerTool({
+    defaultActive: false,
     description:
       "把 .pi/prototype-design/<project>/<kind>/current/ 存为一个递增版本 vN，并在 CHANGELOG.md 顶部追加一条记录（含回滚命令）。每完成一轮产出后调用一次；current/ 为空时拒绝执行。",
     label: "保存原型版本快照",
@@ -395,6 +397,7 @@ export function registerPrototypeTools(pi: ExtensionAPI): void {
   });
 
   pi.registerTool({
+    defaultActive: false,
     description:
       "只读：报告 prototype-design 的版本列表、当前产出文件数、CHANGELOG 最新记录标题与 THEMES.md 状态。给定 project 时看单个阶段；不给定则汇总全部活跃阶段。不写盘。",
     label: "查看原型设计状态",
@@ -440,6 +443,7 @@ export function registerPrototypeTools(pi: ExtensionAPI): void {
   });
 
   pi.registerTool({
+    defaultActive: false,
     description:
       "只读：计算页面或共享导航/链接契约变更的受影响页面，并报告缺失的范围确认。不写盘。",
     label: "检查页面影响范围",
@@ -491,6 +495,7 @@ export function registerPrototypeTools(pi: ExtensionAPI): void {
     },
   });
   pi.registerTool({
+    defaultActive: false,
     description:
       "用用户的系统默认浏览器打开某阶段的产物（默认 current/index.html，否则 current/ 下排序第一个 html）。这是预览，不是像素评审；需要真实渲染像素与圈选反馈时改用 xpi-visualoop。",
     label: "在系统浏览器中预览原型",
@@ -568,6 +573,7 @@ export function registerPrototypeTools(pi: ExtensionAPI): void {
    * decisions 与 confirm，见 skills/xpi-prototype-migration/SKILL.md。
    */
   pi.registerTool({
+    defaultActive: false,
     description:
       "只读：扫描用户明确指定的旧原型/线框来源，产出页面、链接、资源、实现来源与保真度的映射计划，并列出全部待决项。来源只读，越界路径被拒绝，不写盘。",
     label: "扫描待迁移原型",
@@ -603,6 +609,7 @@ export function registerPrototypeTools(pi: ExtensionAPI): void {
   });
 
   pi.registerTool({
+    defaultActive: false,
     description:
       "迁移执行：把用户已确认的映射搬进 .pi/prototype-design/<product>/pages/，登记产品地图，跑链接与最小渲染校验并写迁移报告。目标已存在即视为冲突跳过，绝不覆盖；confirm 为 false 或计划仍有待决项时不写盘。",
     label: "执行原型迁移",

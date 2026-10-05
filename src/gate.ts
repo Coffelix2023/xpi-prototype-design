@@ -269,8 +269,11 @@ export function registerPrototypeGate(pi: ExtensionAPI): void {
   }
 
   pi.registerTool({
+    defaultActive: false,
     description:
       "计划闸门：由扩展自己弹卡采集**用户**的答复，写进 <stage>/gate.json，许可只对「本轮」有效。首轮（阶段还没有 vN）弹三选一：仅保存 / 保存后立即执行 / 还有需要补充的；迭代轮（已有 vN）弹二选一：现在就开始改 / 先给改动清单。没有本轮的 execute 记录之前，任何写入 <stage>/current/ 的调用都会被 tool_call 钩子硬阻断。mode=resume 用于用户在聊天里明确说「开始执行」之后的续跑；无对话框模式（print / json）用 answer 回填用户答复。",
+    // 它只负责问用户：允许模型调，不允许 codemode 脚本调（脚本调等于自批许可）。
+    exposure: "model-only",
     label: "计划闸门确认",
     name: "prototype_gate",
     parameters: Type.Object({

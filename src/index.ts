@@ -18,6 +18,7 @@ import {
   type Mode,
   parseCommandArgs,
   pickChoice,
+  TOOL_NAMES,
   toChoices,
   UPDATE_SCOPE_CHOICES,
   UPDATE_SCOPE_TITLE,
@@ -327,6 +328,25 @@ async function resolveRequirement(
   return entered === undefined ? null : entered.trim();
 }
 
+/**
+ * 激活本扩展的工具，在交付 kickoff 之前调（即用户真的要让 agent 干活时）。
+ *
+ * 幂等：与当前激活集取并集，重复调用得到同一个集合，已激活时不拒绝；
+ * 宿主工具与别的扩展的工具都留在集合里，我们只加不减。
+ *
+ * 刻意不挂 `agent_settled`：那是 run 级事件，每次模型往返都触发一次，
+ * 拿它当「会话收尾」会在多轮原型流程中途把工具收掉。这里也没有需要释放的
+ * 会话资源——激活集属于 Pi 的会话状态，随会话生灭；`gate.json` 是磁盘状态。
+ */
+function activateTools(pi: ExtensionAPI): void {
+  pi.setActiveTools([
+    ...new Set([
+      ...pi.getActiveTools(),
+      ...TOOL_NAMES,
+    ]),
+  ]);
+}
+
 /** 通知 + 发送。抽出来是为了让 update 能在需求框之后、发送之前插入范围声明。 */
 function deliver(
   pi: ExtensionAPI,
@@ -334,6 +354,7 @@ function deliver(
   target: string,
   requirement: string,
 ): void {
+  activateTools(pi);
   ctx.ui.notify(`xpi-prototype-design ${VERSION} · ${target}`);
   pi.sendUserMessage(kickoff(target, requirement), {
     expandPromptTemplates: true,

@@ -17,6 +17,7 @@ import { projectSchema } from "./tools.js";
 
 export function registerPromotionTools(pi: ExtensionAPI): void {
   pi.registerTool({
+    defaultActive: false,
     description:
       "只读核对：字典里已登记生产落点（impl）的元素，是否真的出现在成品源码里。按 impl.path 定位文件，匹配 data-semantic-id 的全路径值。五类结果分开计数：已推进但源码找不到、属性写成动态表达式（静态核对看不到）、容器搬了子项没搬、源码有而字典没登记、命中。字典缺失或读不出来时明说「未做核对」，不返回空结果冒充通过。不写盘、不阻断、不参与写盘许可。",
     label: "核对原型元素的生产落点",

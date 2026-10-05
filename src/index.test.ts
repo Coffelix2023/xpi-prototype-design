@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupArtifacts } from "./artifacts.js";
 import {
   MODES,
+  TOOL_NAMES,
   UPDATE_SCOPE_CHOICES,
   UPDATE_SCOPE_TITLE,
   UPDATE_VERSION_BUMP_CHOICES,
@@ -26,6 +27,8 @@ interface RegisteredCommand {
 }
 
 interface Harness {
+  /** 当前激活集的只读快照。 */
+  activeTools: () => string[];
   commands: Map<string, RegisteredCommand>;
   pi: ExtensionAPI;
   sendUserMessage: ReturnType<typeof vi.fn>;
@@ -33,6 +36,8 @@ interface Harness {
 }
 
 interface RegisteredTool {
+  /** 常驻工具一律 false：注册即挂起，由命令层按需激活。 */
+  defaultActive?: boolean;
   name: string;
   parameters: TSchema;
 }
@@ -40,6 +45,16 @@ interface RegisteredTool {
 function harness(): Harness {
   const commands = new Map<string, RegisteredCommand>();
   const tools: RegisteredTool[] = [];
+  // 激活集只有一份，get/set 共享它，这样「激活两次」能被真的检查出来。
+  let activeTools = [
+    "bash",
+  ];
+  const getActiveTools = vi.fn(() => [
+    ...activeTools,
+  ]);
+  const setActiveTools = vi.fn((names: string[]) => {
+    activeTools = names;
+  });
   const sendUserMessage = vi.fn();
   const pi = {
     registerCommand: (name: string, command: RegisteredCommand) => {
@@ -49,6 +64,8 @@ function harness(): Harness {
       tools.push(tool);
     },
     sendUserMessage,
+    getActiveTools,
+    setActiveTools,
     // 闸门注册了 tool_call 钩子；这里只要它存在，钩子行为由 gate.test.ts 覆盖。
     on: vi.fn(),
   } as unknown as ExtensionAPI;
@@ -57,6 +74,9 @@ function harness(): Harness {
     commands,
     pi,
     sendUserMessage,
+    activeTools: () => [
+      ...activeTools,
+    ],
     tools,
   };
 }
@@ -101,20 +121,14 @@ describe("extension registration", () => {
     const { commands, tools } = harness();
     const command = commands.get("xpi-prototype-design");
     expect(command).toBeDefined();
-    expect(tools.map((tool) => tool.name).sort()).toEqual([
-      "prototype_gate",
-      "prototype_migration_execute",
-      "prototype_migration_scan",
-      "prototype_page_impact",
-      "prototype_preview",
-      "prototype_promotion_check",
-      "prototype_setup",
-      "prototype_snapshot",
-      "prototype_status",
-      "semantic_ui_map_annotate",
-      "semantic_ui_map_parse",
-      "semantic_ui_map_validate",
-    ]);
+    // 名单从 TOOL_NAMES 取：注册结果与激活名单是同一份事实，写两遍就会漂。
+    expect(tools.map((tool) => tool.name).sort()).toEqual(
+      [
+        ...TOOL_NAMES,
+      ].sort(),
+    );
+    // 常驻工具注册即挂起（defaultActive: false），否则每个会话都要为它们付提示成本。
+    expect(tools.every((tool) => tool.defaultActive === false)).toBe(true);
     // 空 prefix 也补全：敲完命令加空格就列出全部子命令，Tab 选、回车发。
     const all = [
       ...MODES,
@@ -133,6 +147,34 @@ describe("extension registration", () => {
     // `ex` 只命中 execute：其余模式都没有 x，子序列匹配不会误伤。
     expect(command?.getArgumentCompletions?.("ex")?.map((item) => item.value)).toEqual([
       "execute",
+    ]);
+  });
+
+  it("activates the twelve tools on kickoff, idempotently, keeping foreign tools", async () => {
+    const { commands, activeTools } = harness();
+    const handler = commands.get("xpi-prototype-design")?.handler;
+    expect(handler).toBeDefined();
+
+    // 需求写在命令里就不弹需求框，于是这条路径只做「激活 + 发 kickoff」。
+    await handler?.("wireframe 侧边栏折叠", commandContext());
+    const once = activeTools();
+
+    // 幂等：同一条命令再来一次，集合不变、不拒绝、不重复。
+    await handler?.("wireframe 侧边栏折叠", commandContext());
+    expect(activeTools()).toEqual(once);
+    expect(new Set(once).size).toBe(once.length);
+
+    // 只加不减：宿主的工具还在，我们要的十二个也都在。
+    expect(once).toContain("bash");
+    expect(
+      [
+        ...once,
+      ].sort(),
+    ).toEqual([
+      "bash",
+      ...[
+        ...TOOL_NAMES,
+      ].sort(),
     ]);
   });
 

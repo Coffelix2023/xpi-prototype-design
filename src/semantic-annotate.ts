@@ -177,6 +177,7 @@ function truncate(text: string): string {
 
 export function registerSemanticTools(pi: ExtensionAPI): void {
   pi.registerTool({
+    defaultActive: false,
     description:
       "把 semantic-ui-map.yaml 的语义徽标落到该页面阶段 current/ 下的 HTML：给 id 已写对的元素补 data-semantic-badge / data-status，并注入徽标系统（CSS + 开关按钮）。幂等，可重复调用；multi-page 模式只处理 fidelities 指向本文件的元素。字典不存在时不做任何改动，只报告跳过。",
     label: "注入语义徽标",
