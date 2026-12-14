@@ -72,7 +72,7 @@ The dictionary records element metadata (type, status, props contract, parent/ch
 
 ## Install
 
-Requires Pi **1.0.2 or newer**. The package is loaded straight from source, so there is nothing to build first. Pi 1.0 introduced `defaultActive` and tool `exposure`; the extension uses both to keep its twelve tools out of sessions that never run `/xpi-prototype-design`, and an older Pi simply leaves them active in every session.
+Requires Pi **1.0.2 or newer**. Development and tests use Pi **1.10.0**. The package is loaded straight from source, so there is nothing to build first. Pi 1.0 introduced `defaultActive` and tool `exposure`; the extension uses both to keep its twelve tools out of sessions that never run `/xpi-prototype-design`, and an older Pi simply leaves them active in every session.
 
 ```bash
 pi install git:github.com/Coffelix2023/xpi-prototype-design

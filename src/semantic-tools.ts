@@ -80,11 +80,7 @@ export interface ValidateToolResult {
 }
 
 export type ParseStatus =
-  | "ambiguous"
-  | "matched"
-  | "missing"
-  | "unreadable"
-  | "unregistered";
+  "ambiguous" | "matched" | "missing" | "unreadable" | "unregistered";
 
 export interface ParseToolResult {
   /** 已按 `MAX_ITEMS` 截断的候选；`total` 才是真实条数。 */

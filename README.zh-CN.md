@@ -73,7 +73,7 @@
 
 ## 安装
 
-前置条件:Pi **1.0.2 或更高版本**。本包直接从源码加载,安装前不需要任何构建。Pi 1.0 才引入 `defaultActive` 与工具 `exposure`:本扩展靠这两个字段把十二个工具挡在「没跑过 `/xpi-prototype-design`」的会话之外;老版本 Pi 上它们会一直处于激活状态。
+前置条件:Pi **1.0.2 或更高版本**。开发与测试使用 Pi **1.10.0**。本包直接从源码加载,安装前不需要任何构建。Pi 1.0 才引入 `defaultActive` 与工具 `exposure`:本扩展靠这两个字段把十二个工具挡在「没跑过 `/xpi-prototype-design`」的会话之外;老版本 Pi 上它们会一直处于激活状态。
 
 ```bash
 pi install git:github.com/Coffelix2023/xpi-prototype-design

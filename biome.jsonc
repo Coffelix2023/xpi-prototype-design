@@ -151,24 +151,9 @@
         "noNodejsModules": "off"
       },
       "nursery": {
-        "useSortedClasses": {
-          //针对 tailwindcss的实例类排序
+        "useTailwindSortedClasses": {
           "fix": "safe",
-          "level": "on",
-          "options": {
-            "attributes": [
-              "className",
-              "class"
-            ],
-            "functions": [
-              "cva",
-              "cx",
-              "clsx",
-              "cn",
-              "tw",
-              "tw.*"
-            ]
-          }
+          "level": "on"
         }
       },
       //安全防御
@@ -196,6 +181,13 @@
     }
   },
 
+  // 保留技能文档头部的嵌套缩进和原型模板排版。
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    }
+  },
+
   /// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 特殊覆盖
   "overrides": [
     {
@@ -218,6 +210,16 @@
       ]
     }
   ],
+
+  "tailwind": {
+    "mergeFunctions": [
+      "cva",
+      "cx",
+      "clsx",
+      "cn",
+      "tw"
+    ]
+  },
 
   /// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ VCS
   "vcs": {
